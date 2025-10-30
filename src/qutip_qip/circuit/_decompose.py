@@ -443,7 +443,6 @@ def _gate_GLOBALPHASE(gate, temp_resolved):
 
 
 def _basis_CSIGN(qc_temp, temp_resolved):
-    half_pi = np.pi / 2
     for gate in temp_resolved:
         if gate.name == "CNOT":
             qc_temp.gates.append(
@@ -467,6 +466,7 @@ def _basis_CSIGN(qc_temp, temp_resolved):
             )
         else:
             qc_temp.gates.append(gate)
+    half_pi = np.pi / 2
 
 
 def _basis_ISWAP(qc_temp, temp_resolved):
