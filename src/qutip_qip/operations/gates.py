@@ -1158,7 +1158,6 @@ def _check_oper_dims(oper, dims=None, targets=None):
         )
     # if operator dims matches the target dims
     if dims is not None and targets is not None:
-        targ_dims = [dims[t] for t in targets]
         if oper.dims[0] != targ_dims:
             raise ValueError(
                 "The operator dims {} do not match "
