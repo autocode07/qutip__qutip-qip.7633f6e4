@@ -753,6 +753,27 @@ class QasmProcessor:
         classical_controls=None,
         classical_control_value=None,
     ):
+
+        # creates custom-gate (if required) using gate defn and provided args
+        if (
+            command[0] not in self.predefined_gates
+            and command[0] not in custom_gates
+        ):
+            n = len(reg_set[0])
+            qc_temp = QubitCircuit(n)
+            self._custom_gate(
+                qc_temp, [command[0], args, [str(i) for i in range(n)]]
+            )
+            unitary_mat = qc_temp.compute_unitary()
+            custom_gates[gate_name] = unitary_mat
+
+        if args:
+            gate_name = "{}({})".format(command[0], ",".join(args))
+        else:
+            gate_name = "{}".format(command[0])
+        reg_set = self._regs_processor(regs, "gate")
+
+        args, regs = _gate_processor(command)
         """
         Add gates to :class:`.QubitCircuit` from processed tokens,
         define custom gates if necessary.
@@ -774,29 +795,6 @@ class QasmProcessor:
             2 ** len(classical_controls) - 1
             (i.e. all classical controls are 1).
         """
-
-        args, regs = _gate_processor(command)
-        reg_set = self._regs_processor(regs, "gate")
-
-        if args:
-            gate_name = "{}({})".format(command[0], ",".join(args))
-        else:
-            gate_name = "{}".format(command[0])
-
-        # creates custom-gate (if required) using gate defn and provided args
-        if (
-            command[0] not in self.predefined_gates
-            and command[0] not in custom_gates
-        ):
-            n = len(reg_set[0])
-            qc_temp = QubitCircuit(n)
-            self._custom_gate(
-                qc_temp, [command[0], args, [str(i) for i in range(n)]]
-            )
-            unitary_mat = qc_temp.compute_unitary()
-            custom_gates[gate_name] = unitary_mat
-
-        qc.user_gates = custom_gates
 
         # adds gate to the QubitCircuit
         for regs in reg_set:
@@ -820,6 +818,8 @@ class QasmProcessor:
                     classical_controls=classical_controls,
                     classical_control_value=classical_control_value,
                 )
+
+        qc.user_gates = custom_gates
 
     def _final_pass(self, qc):
         """
